@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ChallengesIndexRouteImport } from './routes/challenges.index'
+import { Route as ChallengesChallengeIdRouteImport } from './routes/challenges.$challengeId'
 import { Route as SentencesIndexRouteImport } from './routes/sentences.index'
 import { Route as SentencesSentenceIdRouteImport } from './routes/sentences.$sentenceId'
 import { Route as SongsIndexRouteImport } from './routes/songs.index'
@@ -32,6 +34,16 @@ const ReviewRoute = ReviewRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengesIndexRoute = ChallengesIndexRouteImport.update({
+  id: '/challenges/',
+  path: '/challenges/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengesChallengeIdRoute = ChallengesChallengeIdRouteImport.update({
+  id: '/challenges/$challengeId',
+  path: '/challenges/$challengeId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SentencesIndexRoute = SentencesIndexRouteImport.update({
@@ -69,9 +81,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/vocabulary/$wordId': typeof VocabularyWordIdRoute
+  '/challenges/': typeof ChallengesIndexRoute
   '/sentences/': typeof SentencesIndexRoute
   '/songs/': typeof SongsIndexRoute
   '/vocabulary/': typeof VocabularyIndexRoute
@@ -80,9 +94,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/vocabulary/$wordId': typeof VocabularyWordIdRoute
+  '/challenges': typeof ChallengesIndexRoute
   '/sentences': typeof SentencesIndexRoute
   '/songs': typeof SongsIndexRoute
   '/vocabulary': typeof VocabularyIndexRoute
@@ -92,9 +108,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/vocabulary/$wordId': typeof VocabularyWordIdRoute
+  '/challenges/': typeof ChallengesIndexRoute
   '/sentences/': typeof SentencesIndexRoute
   '/songs/': typeof SongsIndexRoute
   '/vocabulary/': typeof VocabularyIndexRoute
@@ -105,9 +123,11 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/settings'
+    | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
     | '/vocabulary/$wordId'
+    | '/challenges/'
     | '/sentences/'
     | '/songs/'
     | '/vocabulary/'
@@ -116,9 +136,11 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/settings'
+    | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
     | '/vocabulary/$wordId'
+    | '/challenges'
     | '/sentences'
     | '/songs'
     | '/vocabulary'
@@ -127,9 +149,11 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/settings'
+    | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
     | '/vocabulary/$wordId'
+    | '/challenges/'
     | '/sentences/'
     | '/songs/'
     | '/vocabulary/'
@@ -139,9 +163,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ReviewRoute: typeof ReviewRoute
   SettingsRoute: typeof SettingsRoute
+  ChallengesChallengeIdRoute: typeof ChallengesChallengeIdRoute
   SentencesSentenceIdRoute: typeof SentencesSentenceIdRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
   VocabularyWordIdRoute: typeof VocabularyWordIdRoute
+  ChallengesIndexRoute: typeof ChallengesIndexRoute
   SentencesIndexRoute: typeof SentencesIndexRoute
   SongsIndexRoute: typeof SongsIndexRoute
   VocabularyIndexRoute: typeof VocabularyIndexRoute
@@ -168,6 +194,20 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenges/': {
+      id: '/challenges/'
+      path: '/challenges'
+      fullPath: '/challenges/'
+      preLoaderRoute: typeof ChallengesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenges/$challengeId': {
+      id: '/challenges/$challengeId'
+      path: '/challenges/$challengeId'
+      fullPath: '/challenges/$challengeId'
+      preLoaderRoute: typeof ChallengesChallengeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sentences/': {
@@ -219,9 +259,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ReviewRoute: ReviewRoute,
   SettingsRoute: SettingsRoute,
+  ChallengesChallengeIdRoute: ChallengesChallengeIdRoute,
   SentencesSentenceIdRoute: SentencesSentenceIdRoute,
   SongsSongIdRoute: SongsSongIdRoute,
   VocabularyWordIdRoute: VocabularyWordIdRoute,
+  ChallengesIndexRoute: ChallengesIndexRoute,
   SentencesIndexRoute: SentencesIndexRoute,
   SongsIndexRoute: SongsIndexRoute,
   VocabularyIndexRoute: VocabularyIndexRoute,

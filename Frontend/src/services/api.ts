@@ -1,4 +1,15 @@
-import type { Deck, Profile, Sentence, SentenceInput, Song, SongInput, Word, WordInput } from "@/types";
+import type {
+  Challenge,
+  ChallengeInput,
+  Deck,
+  Profile,
+  Sentence,
+  SentenceInput,
+  Song,
+  SongInput,
+  Word,
+  WordInput,
+} from "@/types";
 import { preferences } from "@/services/preferences";
 
 const base = import.meta.env.VITE_API_URL ?? "";
@@ -98,6 +109,7 @@ export interface Bootstrap {
   sentences: Sentence[];
   songs: Song[];
   decks: Deck[];
+  challenges: Challenge[];
   profile: Profile;
 }
 
@@ -128,6 +140,7 @@ export const api = {
       sentences: data.sentences.map(mapSentence),
       songs: data.songs.map(mapSong),
       decks: data.decks.map(mapDeck),
+      challenges: data.challenges ?? [],
       profile: data.profile,
     };
   },
@@ -205,6 +218,26 @@ export const api = {
 
   deletePushSubscription(endpoint: string) {
     return request<void>("/api/profile/push", { method: "DELETE", body: JSON.stringify({ endpoint }) });
+  },
+
+  createChallenge(input: ChallengeInput) {
+    return request<Challenge>("/api/challenges", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  updateChallenge(id: string, input: Partial<ChallengeInput>) {
+    return request<Challenge>(`/api/challenges/${id}`, { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  deleteChallenge(id: string) {
+    return request<void>(`/api/challenges/${id}`, { method: "DELETE" });
+  },
+
+  markChallengeDay(id: string, day: string) {
+    return request<Challenge>(`/api/challenges/${id}/checkins`, { method: "POST", body: JSON.stringify({ day }) });
+  },
+
+  unmarkChallengeDay(id: string, day: string) {
+    return request<Challenge>(`/api/challenges/${id}/checkins/${day}`, { method: "DELETE" });
   },
 };
 

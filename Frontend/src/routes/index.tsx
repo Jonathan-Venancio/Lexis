@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const { ready, words, songs, profile } = useAppData();
+  const { ready, words, songs, challenges, profile } = useAppData();
   const { t } = useI18n();
   const [addOpen, setAddOpen] = useState(false);
 
@@ -50,6 +50,7 @@ function Dashboard() {
   const done = stats.todays.length;
   const pct = Math.min(100, Math.round((done / goal) * 100));
   const remaining = Math.max(0, goal - done);
+  const featuredChallenge = challenges.find((item) => item.status === "active") ?? challenges[0];
   const featuredSong = songs[0];
   const songStats = featuredSong
     ? compareTranslations(featuredSong.lyrics, featuredSong.myTranslation, featuredSong.referenceTranslation).stats
@@ -143,7 +144,32 @@ function Dashboard() {
         )}
       </section>
 
-      <section className="mt-8 grid gap-5 lg:grid-cols-2">
+      <section className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="rounded-[26px] bg-sun/50 p-7">
+          <div className="font-display text-2xl font-extrabold">{t.home.challengesTitle}</div>
+          {featuredChallenge ? (
+            <>
+              <p className="mt-1 font-semibold">{featuredChallenge.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {featuredChallenge.todayDone ? t.home.challengeDone : t.home.challengePending}
+              </p>
+              <Button asChild variant="outline" className="mt-5">
+                <Link to="/challenges/$challengeId" params={{ challengeId: featuredChallenge.id }}>
+                  {t.home.challengesOpen} <ArrowRight />
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-muted-foreground">{t.home.noChallenge}</p>
+              <Button asChild variant="outline" className="mt-5">
+                <Link to="/challenges">
+                  {t.home.challengesOpen} <ArrowRight />
+                </Link>
+              </Button>
+            </>
+          )}
+        </div>
         <div className="rounded-[26px] bg-grape p-7 text-grape-foreground">
           <div className="font-display text-2xl font-extrabold">{t.home.reviewTitle}</div>
           <p className="mt-1 text-grape-foreground/70">

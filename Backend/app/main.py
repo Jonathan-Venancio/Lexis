@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.reminders import reminder_loop, should_loop
-from app.routers import auth, bootstrap, decks, profile, sentences, songs, words
+from app.routers import auth, bootstrap, challenges, decks, profile, sentences, songs, words
 
 settings = get_settings()
 
@@ -39,6 +39,7 @@ app.include_router(words.router)
 app.include_router(sentences.router)
 app.include_router(songs.router)
 app.include_router(decks.router)
+app.include_router(challenges.router)
 app.include_router(profile.router)
 
 

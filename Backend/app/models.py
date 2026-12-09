@@ -23,6 +23,8 @@ class User(Base):
     reminder_late_time: Mapped[str | None] = mapped_column(String(5), nullable=True)
     reminder_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     reminder_late_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    challenge_reminder_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    challenge_reminder_late_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     push_subscriptions: Mapped[list["PushSubscription"]] = relationship(
@@ -122,6 +124,52 @@ class DeckWord(Base):
 
     deck: Mapped[Deck] = relationship(back_populates="words")
     word: Mapped[Word] = relationship(back_populates="deck_links")
+
+
+class Challenge(Base):
+    __tablename__ = "challenges"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    start_on: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    stages: Mapped[list["ChallengeStage"]] = relationship(
+        back_populates="challenge",
+        cascade="all, delete-orphan",
+        order_by="ChallengeStage.position",
+    )
+    checkins: Mapped[list["ChallengeCheckin"]] = relationship(
+        back_populates="challenge",
+        cascade="all, delete-orphan",
+    )
+
+
+class ChallengeStage(Base):
+    __tablename__ = "challenge_stages"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    challenge_id: Mapped[str] = mapped_column(ForeignKey("challenges.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    title: Mapped[str] = mapped_column(String(120))
+    duration_days: Mapped[int] = mapped_column(Integer)
+    instructions: Mapped[str] = mapped_column(Text, default="")
+
+    challenge: Mapped[Challenge] = relationship(back_populates="stages")
+
+
+class ChallengeCheckin(Base):
+    __tablename__ = "challenge_checkins"
+    __table_args__ = (UniqueConstraint("challenge_id", "day_on", name="uq_challenge_day"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    challenge_id: Mapped[str] = mapped_column(ForeignKey("challenges.id", ondelete="CASCADE"), index=True)
+    day_on: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    challenge: Mapped[Challenge] = relationship(back_populates="checkins")
 
 
 class Profile(Base):

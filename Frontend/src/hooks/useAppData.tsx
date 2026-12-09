@@ -9,6 +9,8 @@ import {
 } from "react";
 import type {
   AppData,
+  Challenge,
+  ChallengeInput,
   Deck,
   Profile,
   ReviewGrade,
@@ -72,6 +74,12 @@ interface AppDataContextValue extends AppData {
   updateSong: (id: string, input: Partial<SongInput>) => Promise<void>;
   deleteSong: (id: string) => Promise<void>;
 
+  addChallenge: (input: ChallengeInput) => Promise<Challenge>;
+  updateChallenge: (id: string, input: Partial<ChallengeInput>) => Promise<Challenge>;
+  deleteChallenge: (id: string) => Promise<void>;
+  markChallengeDay: (id: string, day: string) => Promise<void>;
+  unmarkChallengeDay: (id: string, day: string) => Promise<void>;
+
   updateProfile: (input: Partial<Profile>) => Promise<void>;
 }
 
@@ -83,6 +91,7 @@ function emptyStudyData() {
     sentences: [] as Sentence[],
     songs: [] as Song[],
     decks: [] as Deck[],
+    challenges: [] as Challenge[],
     profile: defaultProfile,
   };
 }
@@ -95,6 +104,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [sentences, setSentences] = useState<Sentence[]>([]);
   const [songs, setSongs] = useState<Song[]>([]);
   const [decks, setDecks] = useState<Deck[]>([]);
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [theme, setThemeState] = useState<ThemeMode>("light");
   const [reloadKey, setReloadKey] = useState(0);
@@ -121,6 +131,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setSentences(empty.sentences);
       setSongs(empty.songs);
       setDecks(empty.decks);
+      setChallenges(empty.challenges);
       setProfile(empty.profile);
       setSignedIn(false);
       setLoadError(null);
@@ -138,6 +149,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         setSentences(data.sentences);
         setSongs(data.songs);
         setDecks(data.decks);
+        setChallenges(data.challenges);
         setProfile(data.profile);
         setSignedIn(true);
         setLoadError(null);
@@ -152,6 +164,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           setSentences(empty.sentences);
           setSongs(empty.songs);
           setDecks(empty.decks);
+          setChallenges(empty.challenges);
           setProfile(empty.profile);
           setSignedIn(false);
           setLoadError(null);
@@ -335,6 +348,33 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setProfile(next);
   }, []);
 
+  const addChallenge = useCallback(async (input: ChallengeInput) => {
+    const challenge = await api.createChallenge(input);
+    setChallenges((current) => [challenge, ...current]);
+    return challenge;
+  }, []);
+
+  const updateChallenge = useCallback(async (id: string, input: Partial<ChallengeInput>) => {
+    const challenge = await api.updateChallenge(id, input);
+    setChallenges((current) => current.map((item) => (item.id === id ? challenge : item)));
+    return challenge;
+  }, []);
+
+  const deleteChallenge = useCallback(async (id: string) => {
+    await api.deleteChallenge(id);
+    setChallenges((current) => current.filter((item) => item.id !== id));
+  }, []);
+
+  const markChallengeDay = useCallback(async (id: string, day: string) => {
+    const challenge = await api.markChallengeDay(id, day);
+    setChallenges((current) => current.map((item) => (item.id === id ? challenge : item)));
+  }, []);
+
+  const unmarkChallengeDay = useCallback(async (id: string, day: string) => {
+    const challenge = await api.unmarkChallengeDay(id, day);
+    setChallenges((current) => current.map((item) => (item.id === id ? challenge : item)));
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const session = await api.login(email, password);
     preferences.setToken(session.token);
@@ -354,6 +394,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setSentences(empty.sentences);
     setSongs(empty.songs);
     setDecks(empty.decks);
+    setChallenges(empty.challenges);
     setProfile(empty.profile);
     setSignedIn(false);
     setLoadError(null);
@@ -373,6 +414,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       sentences,
       songs,
       decks,
+      challenges,
       profile,
       theme,
       toggleTheme,
@@ -392,13 +434,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       addSong,
       updateSong,
       deleteSong,
+      addChallenge,
+      updateChallenge,
+      deleteChallenge,
+      markChallengeDay,
+      unmarkChallengeDay,
       updateProfile,
     }),
     [
-      ready, signedIn, loadError, reload, login, register, logout, words, sentences, songs, decks, profile, theme, toggleTheme, setTheme,
+      ready, signedIn, loadError, reload, login, register, logout, words, sentences, songs, decks, challenges, profile, theme, toggleTheme, setTheme,
       findDuplicate, addWord, updateWord, deleteWord, gradeWord,
       createDeck, deleteDeck, addWordsToDeck, removeWordFromDeck,
       addSentence, updateSentence, deleteSentence, addSong, updateSong, deleteSong,
+      addChallenge, updateChallenge, deleteChallenge, markChallengeDay, unmarkChallengeDay,
       updateProfile,
     ],
   );

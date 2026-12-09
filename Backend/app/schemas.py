@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
@@ -193,9 +193,70 @@ class ProfileUpdate(APIModel):
     reminder_late_time: str | None = None
 
 
+class ChallengeStageIn(APIModel):
+    title: str
+    duration_days: int = Field(ge=1, le=365)
+    instructions: str = ""
+
+
+class ChallengeWrite(APIModel):
+    title: str
+    description: str | None = None
+    start_on: date | None = None
+    stages: list[ChallengeStageIn]
+
+
+class ChallengeUpdate(APIModel):
+    title: str | None = None
+    description: str | None = None
+    start_on: date | None = None
+    stages: list[ChallengeStageIn] | None = None
+
+
+class CheckinIn(APIModel):
+    day: date | None = None
+
+
+class ChallengeStageOut(APIModel):
+    id: str
+    position: int
+    title: str
+    duration_days: int
+    instructions: str
+    start_on: date
+    end_on: date
+    extra_days: int
+    done_days: int
+
+
+class ChallengeDayOut(APIModel):
+    date: date
+    stage_id: str
+    status: str
+
+
+class ChallengeOut(APIModel):
+    id: str
+    title: str
+    description: str | None = None
+    start_on: date
+    created_at: datetime
+    status: str
+    today_done: bool
+    current_stage_id: str | None = None
+    stages: list[ChallengeStageOut]
+    days: list[ChallengeDayOut]
+    checkins: list[date]
+
+    @field_serializer("created_at")
+    def _iso(self, value: datetime | None) -> str | None:
+        return as_iso(value)
+
+
 class BootstrapOut(APIModel):
     words: list[WordOut]
     sentences: list[SentenceOut]
     songs: list[SongOut]
     decks: list[DeckOut]
+    challenges: list[ChallengeOut]
     profile: ProfileOut

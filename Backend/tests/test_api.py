@@ -123,7 +123,8 @@ def test_bootstrap_includes_profile():
     data = payload.json()
     assert data["profile"]["dailyGoal"] == 10
     assert data["profile"]["email"] == "ana@example.com"
-    assert "words" in data and "decks" in data
+    assert "words" in data and "decks" in data and "challenges" in data
+    assert data["challenges"] == []
 
 
 def test_accounts_stay_separate():

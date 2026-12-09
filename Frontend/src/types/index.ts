@@ -89,6 +89,54 @@ export interface Deck {
   createdAt: string;
 }
 
+export type ChallengeStatus = "scheduled" | "active" | "completed";
+export type ChallengeDayStatus = "done" | "missed" | "today" | "upcoming";
+
+export interface ChallengeStageInput {
+  title: string;
+  durationDays: number;
+  instructions: string;
+}
+
+export interface ChallengeInput {
+  title: string;
+  description?: string;
+  startOn: string;
+  stages: ChallengeStageInput[];
+}
+
+export interface ChallengeStage {
+  id: string;
+  position: number;
+  title: string;
+  durationDays: number;
+  instructions: string;
+  startOn: string;
+  endOn: string;
+  extraDays: number;
+  doneDays: number;
+}
+
+export interface ChallengeDay {
+  date: string;
+  stageId: string;
+  status: ChallengeDayStatus;
+}
+
+export interface Challenge {
+  id: string;
+  title: string;
+  description?: string | null;
+  startOn: string;
+  createdAt: string;
+  status: ChallengeStatus;
+  todayDone: boolean;
+  currentStageId: string | null;
+  stages: ChallengeStage[];
+  days: ChallengeDay[];
+  checkins: string[];
+}
+
 export interface Profile {
   name: string;
   email: string;
@@ -109,6 +157,7 @@ export interface AppData {
   sentences: Sentence[];
   songs: Song[];
   decks: Deck[];
+  challenges: Challenge[];
   profile: Profile;
 }
 

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   BookOpenText,
+  Flag,
   Flame,
   LayoutGrid,
   Moon,
@@ -24,6 +25,7 @@ const nav = [
   { to: "/sentences", labelKey: "sentences", icon: Quote },
   { to: "/review", labelKey: "review", icon: RotateCcw },
   { to: "/songs", labelKey: "songs", icon: Music2 },
+  { to: "/challenges", labelKey: "challenges", icon: Flag },
 ] as const;
 
 function Logo({ small }: { small?: boolean }) {
@@ -82,9 +84,10 @@ function ThemeToggle() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { ready, signedIn, loadError, reload, words, profile } = useAppData();
+  const { ready, signedIn, loadError, reload, words, challenges, profile } = useAppData();
   const { t } = useI18n();
   const due = ready ? dueWords(words).length : 0;
+  const challengeDue = ready ? challenges.filter((item) => item.status === "active" && !item.todayDone).length : 0;
 
   if (!ready && !loadError) {
     return <div className="min-h-screen bg-background" />;
@@ -130,6 +133,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               {item.to === "/review" && due > 0 && (
                 <span className="ml-auto rounded-full bg-coral px-2 py-0.5 text-[11px] font-bold text-coral-foreground">
                   {due}
+                </span>
+              )}
+              {item.to === "/challenges" && challengeDue > 0 && (
+                <span className="ml-auto rounded-full bg-coral px-2 py-0.5 text-[11px] font-bold text-coral-foreground">
+                  {challengeDue}
                 </span>
               )}
             </Link>
@@ -181,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label={t.nav.mainMobile}
-        className="fixed inset-x-0 bottom-0 z-40 flex justify-center gap-2 border-t border-border bg-background/90 px-4 py-3 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex justify-center gap-1 border-t border-border bg-background/90 px-2 py-3 backdrop-blur sm:gap-2 sm:px-4 lg:hidden"
       >
         {nav.map((item) => (
           <Link
@@ -189,12 +197,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             to={item.to}
             activeOptions={{ exact: "exact" in item && item.exact }}
             aria-label={t.nav[item.labelKey]}
-            className="relative grid size-12 place-items-center rounded-2xl bg-card text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-ink data-[status=active]:text-ink-foreground"
+            className="relative grid size-11 place-items-center rounded-2xl bg-card text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-ink data-[status=active]:text-ink-foreground sm:size-12"
           >
             <item.icon className="size-5" />
             {item.to === "/review" && due > 0 && (
               <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-coral-foreground">
                 {due}
+              </span>
+            )}
+            {item.to === "/challenges" && challengeDue > 0 && (
+              <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-coral-foreground">
+                {challengeDue}
               </span>
             )}
           </Link>
