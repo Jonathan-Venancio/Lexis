@@ -253,6 +253,41 @@ class ChallengeOut(APIModel):
         return as_iso(value)
 
 
+class WordlistOut(APIModel):
+    imported: bool
+    total: int
+    pending: int
+    added_today: int
+    goal: int
+    done_for_today: bool
+    deck_id: str | None = None
+    deck_name: str | None = None
+    current_lemma: str | None = None
+    current_rank: int | None = None
+    already_known: bool = False
+
+
+class WordlistImportIn(APIModel):
+    csv: str = Field(min_length=1, max_length=2_000_000)
+    deck_name: str | None = None
+
+
+class WordlistLearnIn(APIModel):
+    translation: str
+    definition: str = ""
+    example: str = ""
+
+
+class WordlistImportOut(APIModel):
+    wordlist: WordlistOut
+    deck: DeckOut | None = None
+
+
+class WordlistLearnOut(APIModel):
+    wordlist: WordlistOut
+    word: WordOut
+
+
 class BootstrapOut(APIModel):
     words: list[WordOut]
     sentences: list[SentenceOut]

@@ -89,6 +89,20 @@ export interface Deck {
   createdAt: string;
 }
 
+export interface WordlistState {
+  imported: boolean;
+  total: number;
+  pending: number;
+  addedToday: number;
+  goal: number;
+  doneForToday: boolean;
+  deckId?: string | null;
+  deckName?: string | null;
+  currentLemma?: string | null;
+  currentRank?: number | null;
+  alreadyKnown: boolean;
+}
+
 export type ChallengeStatus = "scheduled" | "active" | "completed";
 export type ChallengeDayStatus = "done" | "missed" | "today" | "upcoming";
 

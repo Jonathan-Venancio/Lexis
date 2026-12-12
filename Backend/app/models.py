@@ -25,6 +25,9 @@ class User(Base):
     reminder_late_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     challenge_reminder_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     challenge_reminder_late_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    wordlist_deck_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    wordlist_added_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    wordlist_added_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     push_subscriptions: Mapped[list["PushSubscription"]] = relationship(
@@ -112,6 +115,21 @@ class Deck(Base):
         cascade="all, delete-orphan",
         order_by="DeckWord.position",
     )
+
+
+class WordlistEntry(Base):
+    __tablename__ = "wordlist_entries"
+    __table_args__ = (
+        UniqueConstraint("user_id", "position", name="uq_wordlist_user_position"),
+        UniqueConstraint("user_id", "lemma_key", name="uq_wordlist_user_lemma"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    lemma: Mapped[str] = mapped_column(String(200))
+    lemma_key: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(16), default="pending")
 
 
 class DeckWord(Base):

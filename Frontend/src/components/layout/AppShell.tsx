@@ -4,6 +4,7 @@ import {
   Flag,
   Flame,
   LayoutGrid,
+  List,
   Moon,
   Music2,
   Quote,
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 const nav = [
   { to: "/", labelKey: "home", icon: LayoutGrid, exact: true },
   { to: "/vocabulary", labelKey: "vocabulary", icon: BookOpenText },
+  { to: "/wordlist", labelKey: "wordlist", icon: List },
   { to: "/sentences", labelKey: "sentences", icon: Quote },
   { to: "/review", labelKey: "review", icon: RotateCcw },
   { to: "/songs", labelKey: "songs", icon: Music2 },
@@ -197,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             to={item.to}
             activeOptions={{ exact: "exact" in item && item.exact }}
             aria-label={t.nav[item.labelKey]}
-            className="relative grid size-11 place-items-center rounded-2xl bg-card text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-ink data-[status=active]:text-ink-foreground sm:size-12"
+            className="relative grid h-12 min-w-0 flex-1 max-w-14 place-items-center rounded-2xl bg-card text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-ink data-[status=active]:text-ink-foreground"
           >
             <item.icon className="size-5" />
             {item.to === "/review" && due > 0 && (

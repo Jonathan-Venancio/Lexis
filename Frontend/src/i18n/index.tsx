@@ -28,6 +28,7 @@ export function titleForPath(pathname: string, t: Messages): string {
   if (path === "/songs") return t.meta.songs;
   if (path === "/review") return t.meta.review;
   if (path === "/settings") return t.meta.settings;
+  if (path === "/wordlist") return t.meta.wordlist;
   return t.meta.home;
 }
 

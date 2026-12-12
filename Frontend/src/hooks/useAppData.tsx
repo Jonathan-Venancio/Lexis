@@ -81,6 +81,8 @@ interface AppDataContextValue extends AppData {
   unmarkChallengeDay: (id: string, day: string) => Promise<void>;
 
   updateProfile: (input: Partial<Profile>) => Promise<void>;
+  rememberDeck: (deck: Deck) => void;
+  rememberLearnedWord: (word: Word, deckId?: string | null) => void;
 }
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
@@ -343,6 +345,22 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setSongs((current) => current.filter((item) => item.id !== id));
   }, []);
 
+  const rememberDeck = useCallback((deck: Deck) => {
+    setDecks((current) => (current.some((item) => item.id === deck.id) ? current : [deck, ...current]));
+  }, []);
+
+  const rememberLearnedWord = useCallback((word: Word, deckId?: string | null) => {
+    setWords((current) => (current.some((item) => item.id === word.id) ? current : [word, ...current]));
+    if (deckId && deckId !== ALL_DECK_ID) {
+      setDecks((current) =>
+        current.map((deck) =>
+          deck.id === deckId && !deck.wordIds.includes(word.id) ? { ...deck, wordIds: [...deck.wordIds, word.id] } : deck,
+        ),
+      );
+    }
+    syncStreak();
+  }, [syncStreak]);
+
   const updateProfile = useCallback(async (input: Partial<Profile>) => {
     const next = await api.updateProfile(input);
     setProfile(next);
@@ -440,6 +458,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       markChallengeDay,
       unmarkChallengeDay,
       updateProfile,
+      rememberDeck,
+      rememberLearnedWord,
     }),
     [
       ready, signedIn, loadError, reload, login, register, logout, words, sentences, songs, decks, challenges, profile, theme, toggleTheme, setTheme,
@@ -447,7 +467,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       createDeck, deleteDeck, addWordsToDeck, removeWordFromDeck,
       addSentence, updateSentence, deleteSentence, addSong, updateSong, deleteSong,
       addChallenge, updateChallenge, deleteChallenge, markChallengeDay, unmarkChallengeDay,
-      updateProfile,
+      updateProfile, rememberDeck, rememberLearnedWord,
     ],
   );
 

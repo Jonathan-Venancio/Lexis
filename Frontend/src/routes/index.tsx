@@ -94,6 +94,9 @@ function Dashboard() {
           <div className="mt-4 inline-block rounded-full bg-mint/20 px-4 py-1.5 text-sm font-bold text-mint">
             {remaining > 0 ? t.home.remaining(remaining) : t.home.goalReached}
           </div>
+          <Link to="/wordlist" className="mt-5 inline-flex text-sm font-bold text-mint underline underline-offset-4">
+            {t.home.wordlist}
+          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:col-span-2">

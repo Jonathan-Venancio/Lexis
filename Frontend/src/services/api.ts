@@ -9,6 +9,7 @@ import type {
   SongInput,
   Word,
   WordInput,
+  WordlistState,
 } from "@/types";
 import { preferences } from "@/services/preferences";
 
@@ -238,6 +239,30 @@ export const api = {
 
   unmarkChallengeDay(id: string, day: string) {
     return request<Challenge>(`/api/challenges/${id}/checkins/${day}`, { method: "DELETE" });
+  },
+
+  wordlist() {
+    return request<WordlistState>("/api/wordlist");
+  },
+
+  async importWordlist(csv: string, deckName: string | null) {
+    const raw = await request<{ wordlist: WordlistState; deck: Deck | null }>("/api/wordlist/import", {
+      method: "POST",
+      body: JSON.stringify({ csv, deckName }),
+    });
+    return { wordlist: raw.wordlist, deck: raw.deck ? mapDeck(raw.deck) : null };
+  },
+
+  async learnWordlist(translation: string) {
+    const raw = await request<{ wordlist: WordlistState; word: Word }>("/api/wordlist/learn", {
+      method: "POST",
+      body: JSON.stringify({ translation }),
+    });
+    return { wordlist: raw.wordlist, word: mapWord(raw.word) };
+  },
+
+  skipWordlist() {
+    return request<WordlistState>("/api/wordlist/skip", { method: "POST" });
   },
 };
 
