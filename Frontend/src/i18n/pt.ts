@@ -527,7 +527,7 @@ export const pt = {
     translationPlaceholder: "A tradução que você quer guardar",
     add: "Adicionar às minhas palavras",
     known: "Você já tem esta palavra no vocabulário.",
-    knownHint: "Confirmar não conta na meta. A próxima ainda entra na cota de hoje.",
+    knownHint: "Confirmar não conta na meta. A palavra entra no baralho da lista, e a próxima ainda entra na cota de hoje.",
     knownAction: "Já aprendi, ver a próxima",
     doneTitle: "Meta de hoje fechada",
     doneHint: "Amanhã a lista continua de onde parou.",

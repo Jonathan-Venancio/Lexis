@@ -525,7 +525,7 @@ export const en: Messages = {
     translationPlaceholder: "The translation you want to keep",
     add: "Add to my words",
     known: "This word is already in your vocabulary.",
-    knownHint: "Confirming does not count toward the goal. The next word still fills today's quota.",
+    knownHint: "Confirming does not count toward the goal. The word still goes into the list deck, and the next one fills today's quota.",
     knownAction: "Already learned, show the next",
     doneTitle: "Today's goal is done",
     doneHint: "Tomorrow the list continues where it stopped.",

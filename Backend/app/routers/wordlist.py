@@ -8,7 +8,14 @@ from app.database import get_db
 from app.models import Deck, DeckWord, User, Word, WordlistEntry
 from app.routers.decks import to_out
 from app.routers.words import new_id
-from app.schemas import WordlistImportIn, WordlistImportOut, WordlistLearnIn, WordlistLearnOut, WordlistOut
+from app.schemas import (
+    WordlistImportIn,
+    WordlistImportOut,
+    WordlistLearnIn,
+    WordlistLearnOut,
+    WordlistOut,
+    WordlistSkipOut,
+)
 from app.security import get_current_user
 from app.streak import local_today, record_study
 from app.wordlist import parse_wordlist_csv
@@ -30,6 +37,16 @@ def linked_deck(db: Session, user: User) -> Deck | None:
         user.wordlist_deck_id = None
         return None
     return deck
+
+
+def place_in_deck(db: Session, deck: Deck | None, word_id: str) -> None:
+    if deck is None:
+        return
+    already = db.scalar(select(DeckWord.word_id).where(DeckWord.deck_id == deck.id, DeckWord.word_id == word_id))
+    if already is not None:
+        return
+    last = db.scalar(select(func.max(DeckWord.position)).where(DeckWord.deck_id == deck.id))
+    db.add(DeckWord(deck_id=deck.id, word_id=word_id, position=(last or 0) + 1))
 
 
 def next_pending(db: Session, user_id: str) -> WordlistEntry | None:
@@ -173,9 +190,8 @@ def learn_word(
         interval_days=0,
     )
     db.add(word)
-    if deck is not None:
-        last = db.scalar(select(func.max(DeckWord.position)).where(DeckWord.deck_id == deck.id))
-        db.add(DeckWord(deck_id=deck.id, word_id=word.id, position=(last or 0) + 1))
+    db.flush()
+    place_in_deck(db, deck, word.id)
     entry.status = "added"
     if user.wordlist_added_on != today:
         user.wordlist_added_on = today
@@ -189,17 +205,18 @@ def learn_word(
     return WordlistLearnOut(wordlist=snapshot(db, user, today), word=word)
 
 
-@router.post("/skip", response_model=WordlistOut)
+@router.post("/skip", response_model=WordlistSkipOut)
 def skip_known_word(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     today: date = Depends(local_today),
-) -> WordlistOut:
+) -> WordlistSkipOut:
     entry = require_open_entry(db, user, today)
-    existing = db.scalar(select(Word.id).where(Word.user_id == user.id, Word.term_key == entry.lemma_key))
-    if existing is None:
+    existing_id = db.scalar(select(Word.id).where(Word.user_id == user.id, Word.term_key == entry.lemma_key))
+    if existing_id is None:
         raise HTTPException(status_code=422, detail="wordlist-not-known")
+    place_in_deck(db, linked_deck(db, user), existing_id)
     entry.status = "skipped"
     db.commit()
     db.refresh(user)
-    return snapshot(db, user, today)
+    return WordlistSkipOut(wordlist=snapshot(db, user, today), word_id=existing_id)

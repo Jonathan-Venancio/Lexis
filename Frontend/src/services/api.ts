@@ -262,7 +262,7 @@ export const api = {
   },
 
   skipWordlist() {
-    return request<WordlistState>("/api/wordlist/skip", { method: "POST" });
+    return request<{ wordlist: WordlistState; wordId: string }>("/api/wordlist/skip", { method: "POST" });
   },
 };
 

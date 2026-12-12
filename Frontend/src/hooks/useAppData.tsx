@@ -83,6 +83,7 @@ interface AppDataContextValue extends AppData {
   updateProfile: (input: Partial<Profile>) => Promise<void>;
   rememberDeck: (deck: Deck) => void;
   rememberLearnedWord: (word: Word, deckId?: string | null) => void;
+  attachDeckWord: (deckId: string, wordId: string) => void;
 }
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
@@ -361,6 +362,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     syncStreak();
   }, [syncStreak]);
 
+  const attachDeckWord = useCallback((deckId: string, wordId: string) => {
+    if (!deckId || deckId === ALL_DECK_ID) return;
+    setDecks((current) =>
+      current.map((deck) =>
+        deck.id === deckId && !deck.wordIds.includes(wordId) ? { ...deck, wordIds: [...deck.wordIds, wordId] } : deck,
+      ),
+    );
+  }, []);
+
   const updateProfile = useCallback(async (input: Partial<Profile>) => {
     const next = await api.updateProfile(input);
     setProfile(next);
@@ -460,6 +470,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       updateProfile,
       rememberDeck,
       rememberLearnedWord,
+      attachDeckWord,
     }),
     [
       ready, signedIn, loadError, reload, login, register, logout, words, sentences, songs, decks, challenges, profile, theme, toggleTheme, setTheme,
@@ -467,7 +478,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       createDeck, deleteDeck, addWordsToDeck, removeWordFromDeck,
       addSentence, updateSentence, deleteSentence, addSong, updateSong, deleteSong,
       addChallenge, updateChallenge, deleteChallenge, markChallengeDay, unmarkChallengeDay,
-      updateProfile, rememberDeck, rememberLearnedWord,
+      updateProfile, rememberDeck, rememberLearnedWord, attachDeckWord,
     ],
   );
 

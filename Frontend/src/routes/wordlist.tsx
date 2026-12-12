@@ -33,7 +33,7 @@ function detailOf(error: unknown): string {
 }
 
 function WordlistPage() {
-  const { ready, rememberDeck, rememberLearnedWord } = useAppData();
+  const { ready, rememberDeck, rememberLearnedWord, attachDeckWord } = useAppData();
   const { t } = useI18n();
   const [list, setList] = useState<WordlistState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,7 +97,9 @@ function WordlistPage() {
     if (busy) return;
     setBusy(true);
     try {
-      setList(await api.skipWordlist());
+      const result = await api.skipWordlist();
+      if (result.wordlist.deckId) attachDeckWord(result.wordlist.deckId, result.wordId);
+      setList(result.wordlist);
       setTranslation("");
     } catch {
       toast.error(t.common.failed);

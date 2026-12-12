@@ -288,6 +288,11 @@ class WordlistLearnOut(APIModel):
     word: WordOut
 
 
+class WordlistSkipOut(APIModel):
+    wordlist: WordlistOut
+    word_id: str
+
+
 class BootstrapOut(APIModel):
     words: list[WordOut]
     sentences: list[SentenceOut]

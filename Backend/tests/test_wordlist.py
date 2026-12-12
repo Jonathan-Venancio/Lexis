@@ -37,11 +37,12 @@ def test_import_orders_by_rank_and_can_open_a_named_deck():
 def test_a_known_word_is_skipped_without_counting_and_the_next_one_can_be_learned():
     headers = auth("list-learn@example.com")
     client.patch("/api/profile", headers=headers, json={"dailyGoal": 1})
-    client.post(
+    known = client.post(
         "/api/words",
         headers=headers,
         json={"term": "be", "translation": "ser"},
     )
+    assert known.status_code == 201, known.text
     imported = client.post("/api/wordlist/import", headers=headers, json={"csv": CSV, "deckName": "NGSL"})
     assert imported.status_code == 200, imported.text
     deck_id = imported.json()["deck"]["id"]
@@ -53,9 +54,10 @@ def test_a_known_word_is_skipped_without_counting_and_the_next_one_can_be_learne
     assert refused.status_code == 409
     skipped = client.post("/api/wordlist/skip", headers=headers)
     assert skipped.status_code == 200, skipped.text
-    assert skipped.json()["currentLemma"] == "the"
-    assert skipped.json()["addedToday"] == 0
-    assert skipped.json()["doneForToday"] is False
+    assert skipped.json()["wordId"] == known.json()["id"]
+    assert skipped.json()["wordlist"]["currentLemma"] == "the"
+    assert skipped.json()["wordlist"]["addedToday"] == 0
+    assert skipped.json()["wordlist"]["doneForToday"] is False
 
     learned = client.post("/api/wordlist/learn", headers=headers, json={"translation": "o"})
     assert learned.status_code == 200, learned.text
@@ -73,9 +75,8 @@ def test_a_known_word_is_skipped_without_counting_and_the_next_one_can_be_learne
     user = db.scalar(select(User).where(User.email == "list-learn@example.com"))
     assert user is not None
     assert user.last_study_on is not None
-    link = db.scalar(select(DeckWord).where(DeckWord.deck_id == deck_id))
-    assert link is not None
-    assert link.word_id == learned.json()["word"]["id"]
+    linked_ids = set(db.scalars(select(DeckWord.word_id).where(DeckWord.deck_id == deck_id)))
+    assert linked_ids == {known.json()["id"], learned.json()["word"]["id"]}
     be = db.scalar(select(WordlistEntry).where(WordlistEntry.user_id == user.id, WordlistEntry.lemma_key == "be"))
     assert be is not None
     assert be.status == "skipped"
