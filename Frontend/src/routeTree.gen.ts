@@ -11,8 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ReviewRouteImport } from './routes/review'
-import { Route as WordlistRouteImport } from './routes/wordlist'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WordlistRouteImport } from './routes/wordlist'
 import { Route as ChallengesIndexRouteImport } from './routes/challenges.index'
 import { Route as ChallengesChallengeIdRouteImport } from './routes/challenges.$challengeId'
 import { Route as SentencesIndexRouteImport } from './routes/sentences.index'
@@ -32,14 +32,14 @@ const ReviewRoute = ReviewRouteImport.update({
   path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WordlistRoute = WordlistRouteImport.update({
-  id: '/wordlist',
-  path: '/wordlist',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WordlistRoute = WordlistRouteImport.update({
+  id: '/wordlist',
+  path: '/wordlist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChallengesIndexRoute = ChallengesIndexRouteImport.update({
@@ -86,8 +86,8 @@ const VocabularyWordIdRoute = VocabularyWordIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
-  '/wordlist': typeof WordlistRoute
   '/settings': typeof SettingsRoute
+  '/wordlist': typeof WordlistRoute
   '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
@@ -100,8 +100,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
-  '/wordlist': typeof WordlistRoute
   '/settings': typeof SettingsRoute
+  '/wordlist': typeof WordlistRoute
   '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
@@ -115,8 +115,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/review': typeof ReviewRoute
-  '/wordlist': typeof WordlistRoute
   '/settings': typeof SettingsRoute
+  '/wordlist': typeof WordlistRoute
   '/challenges/$challengeId': typeof ChallengesChallengeIdRoute
   '/sentences/$sentenceId': typeof SentencesSentenceIdRoute
   '/songs/$songId': typeof SongsSongIdRoute
@@ -131,8 +131,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/review'
-    | '/wordlist'
     | '/settings'
+    | '/wordlist'
     | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
@@ -145,8 +145,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/review'
-    | '/wordlist'
     | '/settings'
+    | '/wordlist'
     | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
@@ -159,8 +159,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/review'
-    | '/wordlist'
     | '/settings'
+    | '/wordlist'
     | '/challenges/$challengeId'
     | '/sentences/$sentenceId'
     | '/songs/$songId'
@@ -174,8 +174,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ReviewRoute: typeof ReviewRoute
-  WordlistRoute: typeof WordlistRoute
   SettingsRoute: typeof SettingsRoute
+  WordlistRoute: typeof WordlistRoute
   ChallengesChallengeIdRoute: typeof ChallengesChallengeIdRoute
   SentencesSentenceIdRoute: typeof SentencesSentenceIdRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
@@ -202,18 +202,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wordlist': {
-      id: '/wordlist'
-      path: '/wordlist'
-      fullPath: '/wordlist'
-      preLoaderRoute: typeof WordlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/settings': {
       id: '/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wordlist': {
+      id: '/wordlist'
+      path: '/wordlist'
+      fullPath: '/wordlist'
+      preLoaderRoute: typeof WordlistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/challenges/': {
@@ -278,8 +278,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ReviewRoute: ReviewRoute,
-  WordlistRoute: WordlistRoute,
   SettingsRoute: SettingsRoute,
+  WordlistRoute: WordlistRoute,
   ChallengesChallengeIdRoute: ChallengesChallengeIdRoute,
   SentencesSentenceIdRoute: SentencesSentenceIdRoute,
   SongsSongIdRoute: SongsSongIdRoute,
