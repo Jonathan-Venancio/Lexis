@@ -1,71 +1,189 @@
 import type { ReviewGrade, Word, WordStatus } from "@/types";
 
-/** Simplified Anki-like ladder (in days). */
-export const INTERVAL_LADDER = [1, 3, 7, 14, 30, 60];
-
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-function ladderIndex(intervalDays: number): number {
-  let idx = -1;
-  for (let i = 0; i < INTERVAL_LADDER.length; i++) {
-    if (intervalDays >= INTERVAL_LADDER[i]) idx = i;
-  }
-  return idx;
-}
-
-function ladderAt(idx: number): number {
-  return INTERVAL_LADDER[Math.min(Math.max(idx, 0), INTERVAL_LADDER.length - 1)];
-}
+const LEARNING_STEPS = [1 * MINUTE, 10 * MINUTE];
+const RELEARNING_STEPS = [10 * MINUTE];
+export const STARTING_EASE = 2.5;
+const MIN_EASE = 1.3;
+const MAX_EASE = 6;
+const HARD_FACTOR = 1.2;
+const EASY_BONUS = 1.3;
+const GRADUATING_INTERVAL = 1;
+const EASY_INTERVAL = 4;
+const MIN_INTERVAL = 1;
+const MAX_INTERVAL = 36500;
+const AGAIN_EASE_PENALTY = 0.2;
+const HARD_EASE_PENALTY = 0.15;
+const EASY_EASE_BONUS = 0.15;
 
 export interface ScheduleResult {
   intervalDays: number;
-  /** milliseconds until next review */
   delayMs: number;
   status: WordStatus;
+  ease: number;
+  learningStep: number;
+  relearning: boolean;
 }
 
-/** Compute the next schedule for a word given a grade. Pure function. */
+function clampEase(ease: number): number {
+  return Math.min(MAX_EASE, Math.max(MIN_EASE, ease));
+}
+
+function roundInterval(value: number): number {
+  return Math.min(MAX_INTERVAL, Math.max(MIN_INTERVAL, Math.floor(value + 0.5)));
+}
+
+function statusFor(days: number, learning: boolean): WordStatus {
+  if (learning) return "learning";
+  if (days >= 30) return "mastered";
+  return "review";
+}
+
+function difficultyFromEase(ease: number): number {
+  return Math.min(5, Math.max(1, Math.round((8.5 - ease * 2.2) * 10) / 10));
+}
+
+export function isLearningCard(word: Word): boolean {
+  return word.relearning || word.status === "new" || word.status === "learning";
+}
+
+function isLearning(word: Word): boolean {
+  return isLearningCard(word);
+}
+
+/** Next schedule for a word given a grade. Pure function. Anki-style SM-2. */
 export function schedule(word: Word, grade: ReviewGrade): ScheduleResult {
-  const idx = ladderIndex(word.intervalDays);
+  let ease = word.ease || STARTING_EASE;
+  let step = word.learningStep || 0;
+  let relearning = word.relearning;
+  let interval = word.intervalDays || 0;
+
+  if (isLearning(word)) {
+    const steps = relearning ? RELEARNING_STEPS : LEARNING_STEPS;
+    step = Math.max(0, Math.min(step, steps.length - 1));
+
+    if (grade === "again") {
+      return {
+        intervalDays: relearning ? Math.max(interval, MIN_INTERVAL) : 0,
+        delayMs: steps[0] ?? 10 * MINUTE,
+        status: "learning",
+        ease,
+        learningStep: 0,
+        relearning,
+      };
+    }
+
+    if (grade === "hard") {
+      const current = steps[step] ?? 10 * MINUTE;
+      const next = steps[step + 1] ?? current * 2;
+      return {
+        intervalDays: relearning ? interval : 0,
+        delayMs: Math.floor((current + next) / 2),
+        status: "learning",
+        ease,
+        learningStep: step,
+        relearning,
+      };
+    }
+
+    if (grade === "good") {
+      const nextStep = steps[step + 1];
+      if (nextStep != null) {
+        return {
+          intervalDays: relearning ? interval : 0,
+          delayMs: nextStep,
+          status: "learning",
+          ease,
+          learningStep: step + 1,
+          relearning,
+        };
+      }
+      const days = relearning ? roundInterval(interval) : GRADUATING_INTERVAL;
+      return {
+        intervalDays: days,
+        delayMs: days * DAY,
+        status: statusFor(days, false),
+        ease,
+        learningStep: 0,
+        relearning: false,
+      };
+    }
+
+    ease = clampEase(ease + EASY_EASE_BONUS);
+    const days = roundInterval(Math.max(EASY_INTERVAL, relearning ? interval : 0));
+    return {
+      intervalDays: days,
+      delayMs: days * DAY,
+      status: statusFor(days, false),
+      ease,
+      learningStep: 0,
+      relearning: false,
+    };
+  }
+
+  interval = Math.max(interval, MIN_INTERVAL);
 
   if (grade === "again") {
-    return { intervalDays: 0, delayMs: 1 * MINUTE, status: "learning" };
+    ease = clampEase(ease - AGAIN_EASE_PENALTY);
+    const lapse = roundInterval(interval * 0);
+    return {
+      intervalDays: lapse,
+      delayMs: RELEARNING_STEPS[0] ?? 10 * MINUTE,
+      status: "learning",
+      ease,
+      learningStep: 0,
+      relearning: true,
+    };
   }
 
   if (grade === "hard") {
-    if (idx < 0) return { intervalDays: 0, delayMs: 6 * MINUTE, status: "learning" };
-    const days = ladderAt(idx);
-    return { intervalDays: days, delayMs: days * DAY, status: statusFor(days) };
+    ease = clampEase(ease - HARD_EASE_PENALTY);
+    const days = roundInterval(interval * HARD_FACTOR);
+    return {
+      intervalDays: days,
+      delayMs: days * DAY,
+      status: statusFor(days, false),
+      ease,
+      learningStep: 0,
+      relearning: false,
+    };
   }
 
   if (grade === "good") {
-    const days = ladderAt(idx + 1);
-    return { intervalDays: days, delayMs: days * DAY, status: statusFor(days) };
+    const days = Math.max(interval + 1, roundInterval(interval * ease));
+    return {
+      intervalDays: days,
+      delayMs: days * DAY,
+      status: statusFor(days, false),
+      ease,
+      learningStep: 0,
+      relearning: false,
+    };
   }
 
-  // easy
-  if (idx < 0) return { intervalDays: 4, delayMs: 4 * DAY, status: "review" };
-  const days = ladderAt(idx + 2);
-  return { intervalDays: days, delayMs: days * DAY, status: statusFor(days) };
-}
-
-function statusFor(days: number): WordStatus {
-  if (days >= 30) return "mastered";
-  if (days >= 1) return "review";
-  return "learning";
+  ease = clampEase(ease + EASY_EASE_BONUS);
+  const days = Math.max(interval + 1, roundInterval(interval * ease * EASY_BONUS));
+  return {
+    intervalDays: days,
+    delayMs: days * DAY,
+    status: statusFor(days, false),
+    ease,
+    learningStep: 0,
+    relearning: false,
+  };
 }
 
 export function applyGrade(word: Word, grade: ReviewGrade, now = new Date()): Word {
   const s = schedule(word, grade);
   const success = grade === "good" || grade === "easy";
-  const difficulty = Math.min(
-    5,
-    Math.max(1, word.difficulty + (grade === "again" ? 1 : grade === "hard" ? 0.5 : grade === "easy" ? -1 : -0.5)),
-  );
   return {
     ...word,
-    difficulty,
+    ease: s.ease,
+    learningStep: s.learningStep,
+    relearning: s.relearning,
+    difficulty: difficultyFromEase(s.ease),
     reviewCount: word.reviewCount + 1,
     successCount: word.successCount + (success ? 1 : 0),
     lastReviewedAt: now.toISOString(),
@@ -76,7 +194,6 @@ export function applyGrade(word: Word, grade: ReviewGrade, now = new Date()): Wo
   };
 }
 
-/** Human label for the interval a grade would produce, e.g. "< 1 min", "6 min", "1 day". */
 export function previewInterval(word: Word, grade: ReviewGrade): string {
   const s = schedule(word, grade);
   const mins = Math.round(s.delayMs / MINUTE);
@@ -97,6 +214,40 @@ export function dueWords(words: Word[], now = new Date()): Word[] {
   return words
     .filter((w) => isDue(w, now))
     .sort((a, b) => new Date(a.nextReviewAt).getTime() - new Date(b.nextReviewAt).getTime());
+}
+
+/** Reinsert elapsed learning cards two spots after the one just graded (or 1 / next). */
+export function insertDueLearningCards(
+  queue: Word[],
+  gradedIndex: number,
+  freshWords: Word[],
+  now = new Date(),
+): { queue: Word[]; nextIndex: number; done: boolean } {
+  const nextIndex = gradedIndex + 1;
+  const gradedId = queue[gradedIndex]?.id;
+  const remaining = queue.slice(nextIndex);
+  const remainingIds = new Set(remaining.map((word) => word.id));
+  const byId = new Map(freshWords.map((word) => [word.id, word]));
+  const sessionIds = new Set(queue.map((word) => word.id));
+
+  const dueBack = [...sessionIds]
+    .map((id) => byId.get(id))
+    .filter((word): word is Word => Boolean(word))
+    .filter((word) => word.id !== gradedId)
+    .filter((word) => isDue(word, now) && isLearningCard(word))
+    .filter((word) => !remainingIds.has(word.id))
+    .sort((a, b) => new Date(a.nextReviewAt).getTime() - new Date(b.nextReviewAt).getTime());
+
+  if (dueBack.length === 0) {
+    return { queue, nextIndex, done: nextIndex >= queue.length };
+  }
+
+  const insertAt = nextIndex + Math.min(2, remaining.length);
+  return {
+    queue: [...queue.slice(0, insertAt), ...dueBack, ...queue.slice(insertAt)],
+    nextIndex,
+    done: false,
+  };
 }
 
 export function successRate(word: Word): number {

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useAppData } from "@/hooks/useAppData";
 import { messagesFor, readLocale, useI18n } from "@/i18n";
 import { wordsInDeck } from "@/lib/decks";
-import { dueWords } from "@/lib/srs";
+import { applyGrade, dueWords, insertDueLearningCards } from "@/lib/srs";
 import { formatNextReview, formatPreview } from "@/lib/format";
 import { PageHeader, PageLoading } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -76,13 +76,17 @@ function ReviewPage() {
 
   const grade = (value: ReviewGrade) => {
     if (!card) return;
+    const latest = words.find((word) => word.id === card.id) ?? card;
+    const snapshot = words.map((word) => (word.id === latest.id ? applyGrade(latest, value) : word));
     gradeWord(card.id, value);
     setResults((current) => ({ ...current, [value]: current[value] + 1 }));
-    if (index + 1 >= queue.length) {
+    const next = insertDueLearningCards(queue, index, snapshot);
+    setQueue(next.queue);
+    if (next.done) {
       setPhase("done");
       return;
     }
-    setIndex((current) => current + 1);
+    setIndex(next.nextIndex);
     setRevealed(false);
   };
 

@@ -88,9 +88,13 @@ def test_word_roundtrip_and_duplicate():
 
     graded = client.post(f"/api/words/{body['id']}/grade", headers=OWNER, json={"grade": "good"})
     assert graded.status_code == 200
-    assert graded.json()["intervalDays"] == 1
-    assert graded.json()["status"] == "review"
+    assert graded.json()["intervalDays"] == 0
+    assert graded.json()["status"] == "learning"
     assert graded.json()["lastGrade"] == "good"
+    graduated = client.post(f"/api/words/{body['id']}/grade", headers=OWNER, json={"grade": "good"})
+    assert graduated.status_code == 200
+    assert graduated.json()["intervalDays"] == 1
+    assert graduated.json()["status"] == "review"
 
 
 def test_deck_uses_existing_words_and_delete_keeps_the_word():

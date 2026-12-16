@@ -32,6 +32,9 @@ class WordOut(APIModel):
     last_grade: str | None = None
     created_at: datetime
     difficulty: float
+    ease: float
+    learning_step: int
+    relearning: bool
     review_count: int
     success_count: int
     last_reviewed_at: datetime | None = None

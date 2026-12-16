@@ -22,8 +22,11 @@ export interface Word {
   /** Last review button the user pressed. Empty until the word is reviewed. */
   lastGrade: ReviewGrade | null;
   createdAt: string; // ISO
-  // Spaced repetition state
-  difficulty: number; // 1 (easy) .. 5 (hard)
+  // Spaced repetition state (Anki SM-2)
+  difficulty: number; // 1 (easy) .. 5 (hard), derived from ease
+  ease: number;
+  learningStep: number;
+  relearning: boolean;
   reviewCount: number;
   successCount: number;
   lastReviewedAt: string | null;
